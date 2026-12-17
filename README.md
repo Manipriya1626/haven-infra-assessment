@@ -107,4 +107,4 @@ it. The server accepts files up to 10 MiB.
 
 ## Recording
 
-Recording link: <!-- paste your link here -->
+[Watch the Haven assessment recording on Google Drive](https://drive.google.com/file/d/1tokB7eitcUiRECQYdrJznkjVJKi7ht7K/view?usp=sharing)
