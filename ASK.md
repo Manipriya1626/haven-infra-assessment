@@ -1,15 +1,9 @@
-# ASK.md
+# B1 questions for the product owner
 
-Fill this in before you write any B2 code.
-
-List up to five questions you would ask the product owner about B2 (the access check and the
-cost-tagging check). Next to each one, write the assumption you'll build on until you get an
-answer.
-
-| # | Question | Assumption I'll make |
-|---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
+| Question | Working assumption |
+| --- | --- |
+| Can a manager see reports across every property in their landlord account, or only assigned properties? | The account is the boundary. Any property in that account qualifies. |
+| If a tenant moves, which account controls their existing reports? | Follow the tenant's current property. The model has no ownership snapshot from screening time. |
+| What should happen when records give more than one possible owner? | Deny access until each link resolves to one record. Never pick an owner by list order. |
+| Must a cost tag identify an existing account in a registry? | Check for a nonblank string only. There is no account lookup in this plan check. |
+| How should we treat shared infrastructure and tags that are unknown until apply? | No shared-resource exemptions. If a taggable change lacks a visible nonblank account ID in its effective tags, flag it for review. |
