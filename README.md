@@ -1,4 +1,4 @@
-# Haven — Platform Infrastructure Assessment
+# Haven Platform Infrastructure Assessment
 
 Haven is a multi-tenant real estate platform.
 
@@ -13,12 +13,12 @@ LandlordAccount  (the billing unit)
 PropertyManager  (scoped to exactly one LandlordAccount)
 ```
 
-A `LandlordAccount` is the billing unit — every property, every tenant, every report underneath
+A `LandlordAccount` is the billing unit. Every property, every tenant, every report underneath
 it rolls up to exactly one. A `PropertyManager` is scoped to exactly one `LandlordAccount` and
 everything under it.
 
 This codebase currently tags and checks access using whatever ID happened to be on hand when
-each piece was written — that reflects how it was built, not a spec to replicate.
+each piece was written. That reflects how it was built, not a spec to replicate.
 
 ## Setup
 
@@ -50,19 +50,37 @@ kubectl -n haven port-forward svc/photo-api 8080:80    # then: curl localhost:80
 
 ## What not to modify
 
-`app/seed_data.py`, `app/models.py`, `fixtures/plan.json` and everything under `service/` — the
+`app/seed_data.py`, `app/models.py`, `fixtures/plan.json` and everything under `service/`. The
 assignment's checks assume these are unchanged. Do B0 by changing `k8s/` only.
 
-## Where things are
+## Running the checks
 
-| Path | Task |
-|---|---|
-| `k8s/`, `service/`, `B0.md` | B0 |
-| `ASK.md` | Fill in before B2 |
-| `app/access_control.py`, `scripts/cost_tag_check.py` | B2 — stubs to implement |
-| `mcp_server/` | B3 — you create this |
-| `TERMINAL_LOG.md` | B0 before/after output (you create this) |
-| `DESIGN_NOTES.md` | B2 idempotency key and B3 questions |
+| Task | Command or evidence |
+| --- | --- |
+| B0 | `./scripts/verify_b0.sh` on a local kind cluster. See [diagnosis](B0.md) and [terminal output](TERMINAL_LOG.md). |
+| Product questions | [ASK.md](ASK.md) |
+| B1 access and cost checks | `python -m pytest -q tests/test_access_control.py tests/test_cost_tag_check.py` |
+| B2 MCP integration | `python -m pytest -q tests/test_mcp_server.py` |
+| Design decisions | [DESIGN_NOTES.md](DESIGN_NOTES.md) |
+
+Run `python scripts/cost_tag_check.py fixtures/plan.json` from the repository
+root. The supplied fixture intentionally exits with code 1 and prints three
+addresses.
+
+```text
+aws_lambda_function.mls_feed_sync
+aws_s3_bucket.listing_media
+aws_s3_bucket.scratch
+```
+
+## Local MCP server
+
+With the Python environment active, configure a stdio client to start
+`python -m mcp_server` in the repository root. Call `check_plan` with
+`{"plan_path": "fixtures/plan.json"}`. The result contains the same three
+addresses in `missing_addresses`. For other plans, set `HAVEN_PLAN_DIR` to
+a dedicated directory and supply an absolute path to a JSON file inside
+it. The server accepts files up to 10 MiB.
 
 ## Recording
 
