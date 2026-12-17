@@ -24,3 +24,29 @@ records. The check follows the tenant's current property because the data model
 has no ownership history. Missing or duplicate links deny access, even if the
 first record would grant it. A move can change who sees earlier reports. A policy
 based on the original owner would require storing ownership at screening time.
+
+## B2. MCP wrapper
+
+The official MCP Python SDK serves one tool, `check_plan`, over stdio. The
+client starts a local process, so this use case needs no network listener.
+The CLI and the tool call the same parser. Only the CLI prints findings.
+The tool returns a structured `missing_addresses` list, leaving stdout for
+protocol messages.
+
+The client controls the path and the plan contents. The server resolves
+paths, including symlinks, and only accepts regular `.json` files under
+the configured directory. The default is the repository's `fixtures/`.
+The operator can set `HAVEN_PLAN_DIR` at launch. Relative paths use the
+server's working directory. No AWS credentials or Terraform subprocess
+are needed.
+
+The size limit is 10 MiB per request. The server reads at most one byte
+beyond the limit to detect oversize input. It parses JSON as data, checks
+the resource change structure and returns tool errors without including
+file contents or local paths. A clean plan returns an empty list. The
+addresses themselves come from the plan and should be displayed as data.
+
+This is an application-level path check. The process retains the operating
+system permissions of the user who launched it. Use a dedicated read-only
+plan directory whose files and symlinks cannot be changed by an untrusted
+writer during a request.
