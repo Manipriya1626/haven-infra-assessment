@@ -37,16 +37,39 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-For B0, the commands `scripts/verify_b0.sh` runs, one at a time:
+## B0. Verify the photo API
+
+Run `./scripts/verify_b0.sh` for the automated check. The script uses a
+temporary port-forward on localhost:18080 and closes it on exit.
+
+For a manual check, run these commands in the first terminal. Skip cluster
+creation if `haven` already exists. Check that the active context is
+`kind-haven` before applying the manifests.
 
 ```bash
 kind create cluster --name haven
+kubectl config current-context
 docker build -t haven/photo-api:dev service/
 kind load docker-image haven/photo-api:dev --name haven
 kubectl apply -f k8s/
+kubectl -n haven rollout status deploy/photo-api --timeout=120s
 kubectl -n haven get pods
-kubectl -n haven port-forward svc/photo-api 8080:80    # then: curl localhost:8080/
+kubectl -n haven port-forward svc/photo-api 8080:80
 ```
+
+Wait for `Forwarding from 127.0.0.1:8080 -> 8080`. Keep the first terminal
+running and open a second terminal for the requests.
+
+```bash
+curl -i localhost:8080/
+curl -i localhost:8080/healthz
+curl -i localhost:8080/ready
+```
+
+All three requests should return HTTP 200. The first should include
+`max_upload_mb` and `region`. If curl reports error 7, check that the
+port-forward is still running on 8080. Press Ctrl+C in the first terminal
+when you finish.
 
 ## What not to modify
 

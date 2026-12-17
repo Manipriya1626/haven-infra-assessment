@@ -28,6 +28,35 @@ Codex
 
 > The pod reached `1/1 Running` after the permission and probe fixes. The Service still failed until I changed its target port to 8080. Both port forwarding and an in-cluster request through Service DNS now return the expected JSON.
 
+### Manual retest. A failed request exposed a gap in the AI's verification
+
+During the walkthrough, Codex gave instructions to start a port-forward on
+8080 and run curl in a second terminal. It also reported the following result.
+
+> I have just rechecked these endpoints locally. All three returned HTTP 200.
+
+The developer tried the documented URL and sent back the terminal output.
+
+```text
+% curl -i localhost:8080/
+curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server
+```
+
+Codex replied after reproducing the issue.
+
+> I reproduced your error. The pod was healthy, but **port forwarding was inactive**.
+
+The developer's result exposed a distinction Codex had left out. Its HTTP
+checks used a temporary forward on port 18081, which closed after the checks.
+Those responses established that the Service worked through that forward.
+They left the developer's URL on port 8080 unverified.
+
+Codex confirmed that nothing was listening on 8080, started
+`kubectl -n haven port-forward svc/photo-api 8080:80` in a separate terminal
+and repeated the requests on the exact port the developer had tested.
+`/`, `/healthz` and `/ready` all returned HTTP 200. The README now separates
+the automated check from the manual steps and shows when to run curl.
+
 ## B1
 
 Prompt excerpt
